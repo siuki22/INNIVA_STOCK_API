@@ -1,0 +1,6 @@
+@InnovaStock.API_HostAddress = http://localhost:5286
+
+GET {{InnovaStock.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
