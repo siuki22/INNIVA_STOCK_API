@@ -1,4 +1,4 @@
-/*using InnovaStock.API.Contexts;
+using InnovaStock.API.Contexts;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -46,7 +46,7 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
-*/
+/*
 
 using InnovaStock.API.Contexts;
 using InnovaStock.API.Service;
@@ -103,3 +103,4 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+*/

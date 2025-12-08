@@ -1,7 +1,6 @@
 ﻿
 using InnovaStock.API.Contexts;
 using InnovaStock.API.Models;
-using InnovaStock.API.Service;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -53,9 +52,6 @@ namespace InnovaStock.API.Controllers
         [HttpPost]
         public async Task<ActionResult<Empleado>> PostEmpleado(Empleado empleado)
         {
-            var hasher = new PasswordHasher();
-            empleado.Contrasena = hasher.HashPassword(empleado.Contrasena);
-
 
             if (!ModelState.IsValid)
             {
@@ -163,8 +159,7 @@ namespace InnovaStock.API.Controllers
                     if (empleado.Contrasena.Length < 6)
                         return BadRequest("La contraseña debe tener al menos 6 caracteres");
 
-                    var hasher = new PasswordHasher();
-                    empleadoExistente.Contrasena = hasher.HashPassword(empleado.Contrasena);
+                    empleadoExistente.Contrasena = empleado.Contrasena;
                 }
 
             }
@@ -242,12 +237,9 @@ namespace InnovaStock.API.Controllers
                 return Unauthorized("Usuario no encontrado o inactivo");
             }
 
-            var hasher = new PasswordHasher();
 
-            if (!hasher.Verificar(credenciales.Contrasena, empleado.Contrasena))
-            {
-                return Unauthorized("Contraseña incorrecta");
-            }
+            if (empleado == null || empleado.Contrasena != credenciales.Contrasena)
+                return Unauthorized("Usuario o contraseña incorrectos");
 
             var respuesta = new
             {
@@ -297,8 +289,8 @@ namespace InnovaStock.API.Controllers
                         if (nueva.Length < 6)
                             return BadRequest("La contraseña debe tener al menos 6 caracteres");
 
-                        var hasher = new PasswordHasher();
-                        empleado.Contrasena = hasher.HashPassword(nueva);
+
+                        empleado.Contrasena = nueva; 
 
                         break;
                 }

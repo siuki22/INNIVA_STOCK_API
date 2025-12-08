@@ -1,4 +1,4 @@
-﻿using BCrypt.Net;
+﻿/*using BCrypt.Net;
 using Org.BouncyCastle.Crypto.Generators;
 
 namespace InnovaStock.API.Service
@@ -16,3 +16,4 @@ namespace InnovaStock.API.Service
         }
     }
 }
+**/
