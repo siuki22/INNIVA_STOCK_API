@@ -7,15 +7,12 @@ namespace DecodificarBase64
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("Introduce la cadena Base64:");
             string base64 = Console.ReadLine();
 
             try
             {
-                // Convertir Base64 a bytes
                 byte[] bytes = Convert.FromBase64String(base64);
 
-                // Convertir bytes a texto normal
                 string texto = Encoding.UTF8.GetString(bytes);
 
                 Console.WriteLine("\nResultado decodificado:");

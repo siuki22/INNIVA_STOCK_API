@@ -29,7 +29,7 @@ namespace InnovaStock.API.Models
         public int? IdArticulo { get; set; }
 
         [ForeignKey("IdArticulo")]
-        [JsonIgnore]  // Esto oculta el objeto completo en Swagger
+        [JsonIgnore]  
 
         public virtual Articulo? Articulo { get; set; }
     }
