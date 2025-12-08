@@ -15,26 +15,26 @@ namespace InnovaStock.API.Models
         [Required]
         [MaxLength(100)]
         [Column("nombre")]
-        public string Nombre { get; set; }
+        public string? Nombre { get; set; }
 
         [Required]
         [MaxLength(50)]
         [Column("usuario")]
-        public string Usuario { get; set; }
+        public string? Usuario { get; set; }
 
         [Required]
         [MaxLength(200)]
         [Column("contrasena")]
-        public string Contrasena { get; set; }
+        public string? Contrasena { get; set; }
 
         [Required]
         [MaxLength(50)]
         [Column("cargo")]
-        public string Cargo { get; set; }
+        public string? Cargo { get; set; }
 
         [Required]
         [MaxLength(20)]
         [Column("estado")]
-        public string Estado { get; set; } //= "Activo";
+        public string? Estado { get; set; } //= "Activo";
     }
 }

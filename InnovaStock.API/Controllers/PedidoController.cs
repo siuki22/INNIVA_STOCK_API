@@ -17,7 +17,6 @@ namespace InnovaStock.API.Controllers
             _context = context;
         }
 
-        // GET: api/Pedido
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Pedido>>> GetPedidos()
         {
@@ -25,12 +24,10 @@ namespace InnovaStock.API.Controllers
                 .Include(p => p.Articulo)
                 .Include(p => p.Empleado)
                 .Where(p => p.Estado != "Cancelado")
-                //.OrderByDescending(p => p.FechaPedido)
                 .ToListAsync();
         }
 
 
-        // GET: api/Pedido (ID)
         [HttpGet("{id}")]
         public async Task<ActionResult<Pedido>> GetPedido(int id)
         {
@@ -47,30 +44,25 @@ namespace InnovaStock.API.Controllers
             return pedido;
         }
         
-        // POST: api/Pedido
         [HttpPost]
         public async Task<ActionResult<Pedido>> PostPedido(Pedido pedido)
         {
-            // 1. Validar que el modelo sea válido
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
 
-            // 2. Validar cantidad positiva
             if (pedido.Cantidad <= 0)
             {
                 return BadRequest("La cantidad debe ser mayor a 0");
             }
 
-            // 3. Validar y normalizar estado
             if (string.IsNullOrEmpty(pedido.Estado))
             {
                 pedido.Estado = "Pendiente";
             }
             else
             {
-                // Validar que el estado sea uno de los permitidos por la BD
                 var estadosValidos = new[] { "Pendiente", "En Proceso", "Completado", "Cancelado" };
                 var estadoNormalizado = pedido.Estado.Trim();
 
@@ -79,12 +71,10 @@ namespace InnovaStock.API.Controllers
                     return BadRequest($"El estado debe ser uno de: {string.Join(", ", estadosValidos)}");
                 }
 
-                // Capitalizar como en la BD
                 pedido.Estado = estadosValidos.First(e =>
                     e.Equals(estadoNormalizado, StringComparison.OrdinalIgnoreCase));
             }
 
-            // 4. Validar que el artículo exista y esté activo
             var articuloValido = await _context.Articulos
                 .AnyAsync(a => a.IdArticulo == pedido.IdArticulo && a.Estado == "Activo");
 
@@ -103,7 +93,6 @@ namespace InnovaStock.API.Controllers
                 }
             }
 
-            // 5. Validar que el empleado exista y esté activo
             var empleadoValido = await _context.Empleados
                 .AnyAsync(e => e.IdEmpleado == pedido.IdEmpleado && e.Estado == "Activo");
 
@@ -122,20 +111,16 @@ namespace InnovaStock.API.Controllers
                 }
             }
 
-            // 6. IMPORTANTE: Asegurar que el ID sea 0 para que la BD lo genere
             pedido.IdPedido = 0;
 
-            // 7. Si no viene fecha, usar la actual
             if (pedido.FechaPedido == default)
             {
                 pedido.FechaPedido = DateTime.Now;
             }
 
-            // 8. Guardar en la base de datos
             _context.Pedidos.Add(pedido);
             await _context.SaveChangesAsync();
 
-            // 9. Cargar relaciones para la respuesta
             await _context.Entry(pedido)
                 .Reference(p => p.Articulo)
                 .LoadAsync();
@@ -144,14 +129,42 @@ namespace InnovaStock.API.Controllers
                 .Reference(p => p.Empleado)
                 .LoadAsync();
 
-            // 10. Retornar respuesta 201 Created
             return CreatedAtAction("GetPedido",
                 new { id = pedido.IdPedido },
                 pedido);
         }
 
+        [HttpPatch("{id}/estado/{nuevoEstado}")]
+        public async Task<IActionResult> CambiarEstadoPorPath(int id, string nuevoEstado)
+        {
+            var estadosValidos = new[] { "Pendiente", "En Proceso", "Completado", "Cancelado" };
+            var estadoNormalizado = nuevoEstado.Trim();
 
-        // DELETE: api/Pedido/5 (cambia estado a Cancelado)
+            if (!estadosValidos.Any(e =>
+                e.Equals(estadoNormalizado, StringComparison.OrdinalIgnoreCase)))
+            {
+                return BadRequest($"Estado inválido. Debe ser uno de: {string.Join(", ", estadosValidos)}");
+            }
+
+            var pedido = await _context.Pedidos.FindAsync(id);
+            if (pedido == null)
+            {
+                return NotFound("Pedido no encontrado");
+            }
+
+            pedido.Estado = estadosValidos.First(e =>
+                e.Equals(estadoNormalizado, StringComparison.OrdinalIgnoreCase));
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                Mensaje = $"Estado del pedido #{pedido.IdPedido} actualizado",
+                NuevoEstado = pedido.Estado
+            });
+        }
+
+
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeletePedido(int id)
         {
@@ -182,8 +195,5 @@ namespace InnovaStock.API.Controllers
                 StockActual = pedido.Articulo?.Cantidad
             });
         }
-
-
-
     }
 }

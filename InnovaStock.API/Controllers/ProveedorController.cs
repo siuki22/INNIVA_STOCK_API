@@ -16,7 +16,6 @@ namespace InnovaStock.API.Controllers
             _context = context;
         }
 
-        // GET: api/Proveedor
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Proveedor>>> GetProveedores()
         {
@@ -25,7 +24,6 @@ namespace InnovaStock.API.Controllers
                 .ToListAsync();
         }
 
-        // GET: api/Proveedor/5
         [HttpGet("{id}")]
         public async Task<ActionResult<Proveedor>> GetProveedor(int id)
         {
@@ -40,17 +38,14 @@ namespace InnovaStock.API.Controllers
             return proveedor;
         }
 
-        // POST: api/Proveedor
         [HttpPost]
         public async Task<ActionResult<Proveedor>> PostProveedor(Proveedor proveedor)
         {
-            // Si no viene estado, poner "Activo"
             if (string.IsNullOrEmpty(proveedor.Estado))
             {
                 proveedor.Estado = "Activo";
             }
 
-            // Si viene estado, validar que sea Activo/Inactivo
             else
             {
                 var estadoNormalizado = proveedor.Estado.Trim();
@@ -63,7 +58,6 @@ namespace InnovaStock.API.Controllers
                                   estadoNormalizado.Substring(1).ToLower();
             }
 
-            // Validar que no exista proveedor activo con mismo nombre
             var proveedorDuplicado = await _context.Proveedores
                 .Where(p => p.Estado == "Activo")
                 .AnyAsync(p => p.Nombre.ToLower() == proveedor.Nombre.ToLower());
@@ -73,7 +67,6 @@ namespace InnovaStock.API.Controllers
                 return BadRequest("Ya existe un proveedor activo con ese nombre");
             }
 
-            // Asegurar ID = 0
             proveedor.IdProveedor = 0;
 
             _context.Proveedores.Add(proveedor);
@@ -83,11 +76,9 @@ namespace InnovaStock.API.Controllers
         }
 
 
-        // PUT: api/Proveedor/5
         [HttpPut("{id}")]
         public async Task<IActionResult> PutProveedor(int id, Proveedor proveedor)
         {
-            //Buscar proveedor activo
             var proveedorExistente = await _context.Proveedores
                 .FirstOrDefaultAsync(p => p.IdProveedor == id && p.Estado == "Activo");
 
@@ -96,7 +87,6 @@ namespace InnovaStock.API.Controllers
                 return NotFound("Proveedor no encontrado");
             }
 
-            // Validar nombre único (excluyendo este)
             var nombreDuplicado = await _context.Proveedores
                 .Where(p => p.Estado == "Activo" && p.IdProveedor != id)
                 .AnyAsync(p => p.Nombre.ToLower() == proveedor.Nombre.ToLower());
@@ -106,12 +96,10 @@ namespace InnovaStock.API.Controllers
                 return BadRequest("Ya existe otro proveedor activo con ese nombre");
             }
 
-            // Actualizar campos (ignorar IdProveedor del JSON)
             proveedorExistente.Nombre = proveedor.Nombre;
             proveedorExistente.Telefono = proveedor.Telefono;
             proveedorExistente.Correo = proveedor.Correo;
 
-            // Validar estado si viene
             if (!string.IsNullOrEmpty(proveedor.Estado))
             {
                 var estadoNormalizado = proveedor.Estado.Trim();
@@ -145,7 +133,6 @@ namespace InnovaStock.API.Controllers
         }
 
 
-        // DELETE: api/Proveedor/5 (eliminación lógica)
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteProveedor(int id)
         {
@@ -155,13 +142,11 @@ namespace InnovaStock.API.Controllers
                 return NotFound("Proveedor no encontrado");
             }
 
-            // Verificar si ya está inactivo
             if (proveedor.Estado == "Suspendido")
             {
                 return BadRequest("El proveedor ya está inactivo");
             }
 
-            // Cambiar estado a Inactivo
             proveedor.Estado = "Suspendido";
             await _context.SaveChangesAsync();
 

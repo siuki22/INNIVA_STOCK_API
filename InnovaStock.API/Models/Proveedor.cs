@@ -7,27 +7,28 @@ namespace InnovaStock.API.Models
     public class Proveedor
     {
         [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("id_proveedor")]
-        public int IdProveedor { get; set; }
+        public int? IdProveedor { get; set; }
 
         [Required]
         [MaxLength(150)]
         [Column("nombre")]
-        public string Nombre { get; set; }
+        public string? Nombre { get; set; }
 
         [MaxLength(20)]
         [Column("telefono")]
-        public string Telefono { get; set; }
+        public string? Telefono { get; set; }
 
         [MaxLength(150)]
         [EmailAddress]
         [Column("correo")]
-        public string Correo { get; set; }
+        public string? Correo { get; set; }
 
         [Required]
         [MaxLength(15)]
         [Column("estado")]
-        public string Estado { get; set; }// = "Activo";
+        public string? Estado { get; set; }// = "Activo";
 
 
 

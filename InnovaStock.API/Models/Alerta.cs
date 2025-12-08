@@ -8,22 +8,22 @@ namespace InnovaStock.API.Models
     public class Alerta
     {
         [Key]
-        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("id_alerta")]
-        public int IdAlerta { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int? IdAlerta { get; set; }
 
         [Required]
         [MaxLength(50)]
         [Column("tipo")]
-        public string Tipo { get; set; }
+        public string? Tipo { get; set; }
 
         [Required]
         [MaxLength(300)]
         [Column("mensaje")]
-        public string Mensaje { get; set; }
+        public string? Mensaje { get; set; }
 
         [Column("fecha")]
-        public DateTime Fecha { get; set; } = DateTime.Now;
+        public DateTime? Fecha { get; set; } = DateTime.Now;
 
         [Column("id_articulo")]
         public int? IdArticulo { get; set; }

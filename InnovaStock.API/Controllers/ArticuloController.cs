@@ -47,7 +47,6 @@ namespace InnovaStock.API.Controllers
         [HttpPost]
         public async Task<ActionResult<Articulo>> PostArticulo(Articulo articulo)
         {
-            // Validar que el modelo sea válido
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
@@ -63,7 +62,6 @@ namespace InnovaStock.API.Controllers
                 return BadRequest("El stock mínimo no puede ser menor a 5");
             }
 
-            //Validar y normalizar estado
             if (string.IsNullOrEmpty(articulo.Estado))
             {
                 articulo.Estado = "Activo";
@@ -81,8 +79,6 @@ namespace InnovaStock.API.Controllers
             }
 
 
-
-            //Validar que el proveedor exista Y esté activo
             var proveedorValido = await _context.Proveedores
                 .AnyAsync(p => p.IdProveedor == articulo.IdProveedor
                             && p.Estado == "Activo");
@@ -102,7 +98,6 @@ namespace InnovaStock.API.Controllers
                 }
             }
 
-            //Validar que no exista un artículo con el mismo nombre
             var articuloDuplicado = await _context.Articulos
                 .Where(a => a.Estado == "Activo")
                 .AnyAsync(a => a.Nombre.ToLower() == articulo.Nombre.ToLower());
@@ -112,14 +107,11 @@ namespace InnovaStock.API.Controllers
                 return BadRequest("Ya existe un artículo con ese nombre");
             }
 
-            // Asegurar que el ID sea 0 para que la BD lo genere
             articulo.IdArticulo = 0;
 
-            //Guardar en la base de datos
             _context.Articulos.Add(articulo);
             await _context.SaveChangesAsync();
 
-            // Retornar respuesta 
             return CreatedAtAction("GetArticulo",
                 new { id = articulo.IdArticulo },
                 articulo);
@@ -130,7 +122,6 @@ namespace InnovaStock.API.Controllers
         public async Task<IActionResult> PutArticulo(int id, Articulo articulo)
         {
 
-            //Buscar artículo activo con el ID de la URL
             var articuloExistente = await _context.Articulos
                 .FirstOrDefaultAsync(a => a.IdArticulo == id && a.Estado == "Activo");
 
@@ -150,8 +141,6 @@ namespace InnovaStock.API.Controllers
                 return BadRequest("El stock mínimo no puede ser menor a 5");
             }
 
-
-            // Validar proveedor activo
             var proveedorActivo = await _context.Proveedores
                 .AnyAsync(p => p.IdProveedor == articulo.IdProveedor
                             && p.Estado == "Activo");
@@ -161,7 +150,6 @@ namespace InnovaStock.API.Controllers
                 return BadRequest("El proveedor no existe");
             }
 
-            // Validar estado (si se envía)
             if (!string.IsNullOrEmpty(articulo.Estado))
             {
                 var estadoNormalizado = articulo.Estado.Trim();
@@ -183,15 +171,12 @@ namespace InnovaStock.API.Controllers
                 return BadRequest("Ya existe otro artículo activo con ese nombre");
             }
 
-
-            //Actualizar campos (IGNORAR el IdArticulo del JSON)
             articuloExistente.Nombre = articulo.Nombre;
             articuloExistente.Categoria = articulo.Categoria;
             articuloExistente.Cantidad = articulo.Cantidad;
             articuloExistente.StockMinimo = articulo.StockMinimo;
             articuloExistente.IdProveedor = articulo.IdProveedor;
 
-            // Validar y actualizar estado (si viene en el JSON)
             if (!string.IsNullOrEmpty(articulo.Estado))
             {
                 var estadoNormalizado = articulo.Estado.Trim();
@@ -215,8 +200,6 @@ namespace InnovaStock.API.Controllers
                 }
                 throw;
             }
-
-            //Devolver respuesta con datos actualizados
             return Ok(new
             {
                 Mensaje = "Artículo actualizado exitosamente",
@@ -234,13 +217,10 @@ namespace InnovaStock.API.Controllers
         }
 
 
-        // PATCH: api/Articulo/5/ajustar-cantidad?cantidad=10
         [HttpPatch("{id}/ajustar-cantidad")]
         public async Task<IActionResult> AjustarCantidad(int id, [FromQuery] int cantidad)
 
         {
-
-            // Solo artículos ACTIVOS
             var articulo = await _context.Articulos
                 .FirstOrDefaultAsync(a => a.IdArticulo == id && a.Estado == "Activo");
 
@@ -249,7 +229,6 @@ namespace InnovaStock.API.Controllers
                 return NotFound("Artículo no encontrado o está cancelado");
             }
 
-            // Validar
             if (articulo.Cantidad + cantidad < 0)
             {
                 return BadRequest("No puede ser menor a 0");
@@ -266,7 +245,6 @@ namespace InnovaStock.API.Controllers
             });
         }
 
-        // DELETE: api/Articulo/5 → CAMBIA ESTADO A "Cancelado"
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteArticulo(int id)
         {
@@ -276,13 +254,11 @@ namespace InnovaStock.API.Controllers
                 return NotFound("Artículo no encontrado");
             }
 
-            // Verificar si ya está cancelado
             if (articulo.Estado == "Inactivo")
             {
                 return BadRequest("El artículo ya está eliminado");
             }
 
-            // ELIMINACIÓN LÓGICA: Cambiar estado a Cancelado
             articulo.Estado = "Inactivo";
             await _context.SaveChangesAsync();
 

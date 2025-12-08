@@ -10,28 +10,27 @@ namespace InnovaStock.API.Models
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        //[JsonIgnore]  // Esto oculta el objeto completo en Swagger
         [Column("id_articulo")]
-        public int IdArticulo { get; set; }
+        public int? IdArticulo { get; set; }
 
         [Required]
         [StringLength(150)]
         [Column("nombre")]
-        public string Nombre { get; set; }
+        public string? Nombre { get; set; }
 
         [Required]
         [StringLength(150)]
         [Column("categoria")]
-        public string Categoria { get; set; }
+        public string? Categoria { get; set; }
 
         [Column("cantidad")]
-        public int Cantidad { get; set; } = 0;
+        public int? Cantidad { get; set; } = 0;
 
         [Column("stock_minimo")]
-        public int StockMinimo { get; set; } = 5;
+        public int? StockMinimo { get; set; } = 5;
 
         [Column("id_proveedor")]
-        public int IdProveedor { get; set; }
+        public int? IdProveedor { get; set; }
 
         [ForeignKey("IdProveedor")]
         [JsonIgnore]  // Esto oculta el objeto completo en Swagger

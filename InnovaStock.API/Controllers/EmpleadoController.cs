@@ -1,6 +1,7 @@
 ﻿
 using InnovaStock.API.Contexts;
 using InnovaStock.API.Models;
+using InnovaStock.API.Service;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,12 +18,11 @@ namespace InnovaStock.API.Controllers
             _context = context;
         }
 
-        // GET: api/Empleado
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Empleado>>> GetEmpleados()
         {
             return await _context.Empleados
-                .Where(e => e.Estado == "Activo") // ← Solo empleados activos
+                .Where(e => e.Estado == "Activo") 
                 .Select(e => new Empleado
                 {
                     IdEmpleado = e.IdEmpleado,
@@ -30,12 +30,11 @@ namespace InnovaStock.API.Controllers
                     Usuario = e.Usuario,
                     Cargo = e.Cargo,
                     Estado = e.Estado,
-                    Contrasena = null // ← No mostrar contraseñas
+                    Contrasena = null 
                 })
                 .ToListAsync();
         }
 
-        // GET: api/Empleado/5
         [HttpGet("{id}")]
         public async Task<ActionResult<Empleado>> GetEmpleado(int id)
         {
@@ -47,21 +46,22 @@ namespace InnovaStock.API.Controllers
                 return NotFound("Empleado no encontrado o está inactivo");
             }
 
-            empleado.Contrasena = null; // No mostrar contraseña
+            empleado.Contrasena = null; 
             return empleado;
         }
 
-        // POST: api/Empleado
         [HttpPost]
         public async Task<ActionResult<Empleado>> PostEmpleado(Empleado empleado)
         {
-            // 1. Validar que el modelo sea válido
+            var hasher = new PasswordHasher();
+            empleado.Contrasena = hasher.HashPassword(empleado.Contrasena);
+
+
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
 
-            // 2. Validar y normalizar estado
             if (string.IsNullOrEmpty(empleado.Estado))
             {
                 empleado.Estado = "Activo";
@@ -78,7 +78,6 @@ namespace InnovaStock.API.Controllers
                                  estadoNormalizado.Substring(1).ToLower();
             }
 
-            // 3. Validar que el usuario no exista (entre activos)
             var usuarioExistente = await _context.Empleados
                 .Where(e => e.Estado == "Activo")
                 .AnyAsync(e => e.Usuario.ToLower() == empleado.Usuario.ToLower());
@@ -88,13 +87,11 @@ namespace InnovaStock.API.Controllers
                 return BadRequest("Ya existe un empleado activo con ese nombre de usuario");
             }
 
-            // 4. Validar longitud mínima de contraseña (ejemplo: 6 caracteres)
             if (string.IsNullOrEmpty(empleado.Contrasena) || empleado.Contrasena.Length < 6)
             {
                 return BadRequest("La contraseña debe tener al menos 6 caracteres");
             }
 
-            // 5. Validar campos requeridos
             if (string.IsNullOrEmpty(empleado.Nombre))
             {
                 return BadRequest("El nombre es requerido");
@@ -105,14 +102,11 @@ namespace InnovaStock.API.Controllers
                 return BadRequest("El cargo es requerido");
             }
 
-            // 6. Asegurar que el ID sea 0 para que la BD lo genere
             empleado.IdEmpleado = 0;
 
-            // 7. Guardar en la base de datos
             _context.Empleados.Add(empleado);
             await _context.SaveChangesAsync();
 
-            // 8. Retornar respuesta sin contraseña
             empleado.Contrasena = null;
             return CreatedAtAction("GetEmpleado",
                 new { id = empleado.IdEmpleado },
@@ -121,17 +115,14 @@ namespace InnovaStock.API.Controllers
 
 
         
-        // PUT: api/Empleado/5
         [HttpPut("{id}")]
         public async Task<IActionResult> PutEmpleado(int id, Empleado empleado)
         {
-            // 1. Validar que el modelo sea válido
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
 
-            // 2. Buscar empleado activo con el ID de la URL
             var empleadoExistente = await _context.Empleados
                 .FirstOrDefaultAsync(e => e.IdEmpleado == id && e.Estado == "Activo");
 
@@ -140,7 +131,6 @@ namespace InnovaStock.API.Controllers
                 return NotFound("Empleado no encontrado o está inactivo");
             }
 
-            // 3. Validar usuario único (excluyendo el actual)
             var usuarioDuplicado = await _context.Empleados
                 .Where(e => e.Estado == "Activo" && e.IdEmpleado != id)
                 .AnyAsync(e => e.Usuario.ToLower() == empleado.Usuario.ToLower());
@@ -150,7 +140,6 @@ namespace InnovaStock.API.Controllers
                 return BadRequest("Ya existe otro empleado activo con ese nombre de usuario");
             }
 
-            // 4. Validar estado (si se envía)
             if (!string.IsNullOrEmpty(empleado.Estado))
             {
                 var estadoNormalizado = empleado.Estado.Trim();
@@ -163,17 +152,22 @@ namespace InnovaStock.API.Controllers
                                           estadoNormalizado.Substring(1).ToLower();
             }
 
-            // 5. Validar longitud mínima de contraseña si se está actualizando
             if (!string.IsNullOrEmpty(empleado.Contrasena))
             {
                 if (empleado.Contrasena.Length < 6)
                 {
                     return BadRequest("La contraseña debe tener al menos 6 caracteres");
                 }
-                empleadoExistente.Contrasena = empleado.Contrasena;
-            }
+                if (!string.IsNullOrEmpty(empleado.Contrasena))
+                {
+                    if (empleado.Contrasena.Length < 6)
+                        return BadRequest("La contraseña debe tener al menos 6 caracteres");
 
-            // 6. Actualizar campos
+                    var hasher = new PasswordHasher();
+                    empleadoExistente.Contrasena = hasher.HashPassword(empleado.Contrasena);
+                }
+
+            }
             empleadoExistente.Nombre = empleado.Nombre;
             empleadoExistente.Usuario = empleado.Usuario;
             empleadoExistente.Cargo = empleado.Cargo;
@@ -191,7 +185,6 @@ namespace InnovaStock.API.Controllers
                 throw;
             }
 
-            // 7. Devolver respuesta con datos actualizados (sin contraseña)
             return Ok(new
             {
                 Mensaje = "Empleado actualizado exitosamente",
@@ -207,7 +200,6 @@ namespace InnovaStock.API.Controllers
             });
         }
 
-        // DELETE: api/Empleado/5 (eliminación lógica)
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteEmpleado(int id)
         {
@@ -217,13 +209,11 @@ namespace InnovaStock.API.Controllers
                 return NotFound("Empleado no encontrado");
             }
 
-            // Verificar si ya está inactivo
             if (empleado.Estado == "Suspendido")
             {
                 return BadRequest("El empleado ya está eliminado");
             }
 
-            // ELIMINACIÓN LÓGICA: Cambiar estado a Inactivo
             empleado.Estado = "Suspendido";
             await _context.SaveChangesAsync();
 
@@ -236,7 +226,6 @@ namespace InnovaStock.API.Controllers
             });
         }
 
-        // POST: api/Empleado/login
         [HttpPost("login")]
         public async Task<ActionResult<Empleado>> Login(CredencialesLiderDepartamento credenciales)
         {
@@ -253,13 +242,13 @@ namespace InnovaStock.API.Controllers
                 return Unauthorized("Usuario no encontrado o inactivo");
             }
 
-            // COMPARACIÓN EN TEXTO PLANO (temporal)
-            if (empleado.Contrasena != credenciales.Contrasena)
+            var hasher = new PasswordHasher();
+
+            if (!hasher.Verificar(credenciales.Contrasena, empleado.Contrasena))
             {
                 return Unauthorized("Contraseña incorrecta");
             }
 
-            // Crear respuesta sin contraseña
             var respuesta = new
             {
                 empleado.IdEmpleado,
@@ -272,43 +261,60 @@ namespace InnovaStock.API.Controllers
 
             return Ok(respuesta);
         }
-
-        // PATCH: api/Empleado/5/cambiar-contrasena
-        [HttpPatch("{id}/cambiar-contrasena")]
-        public async Task<IActionResult> CambiarContrasena(int id, [FromBody] CambioContrasenaDto cambioContrasena)
+        
+        [HttpPatch("{id}")]
+        public async Task<IActionResult> PatchEmpleado(int id, [FromBody] Dictionary<string, object> cambios)
         {
-            // Buscar empleado activo
             var empleado = await _context.Empleados
                 .FirstOrDefaultAsync(e => e.IdEmpleado == id && e.Estado == "Activo");
 
             if (empleado == null)
-            {
                 return NotFound("Empleado no encontrado o está inactivo");
-            }
 
-            // Validar contraseña actual
-            if (empleado.Contrasena != cambioContrasena.ContrasenaActual)
+            foreach (var item in cambios)
             {
-                return BadRequest("La contraseña actual es incorrecta");
+                switch (item.Key.ToLower())
+                {
+                    case "nombre":
+                        empleado.Nombre = item.Value.ToString();
+                        break;
+
+                    case "usuario":
+                        empleado.Usuario = item.Value.ToString();
+                        break;
+
+                    case "cargo":
+                        empleado.Cargo = item.Value.ToString();
+                        break;
+
+                    case "estado":
+                        empleado.Estado = item.Value.ToString();
+                        break;
+
+                    case "contrasena":
+                        var nueva = item.Value.ToString();
+
+                        if (nueva.Length < 6)
+                            return BadRequest("La contraseña debe tener al menos 6 caracteres");
+
+                        var hasher = new PasswordHasher();
+                        empleado.Contrasena = hasher.HashPassword(nueva);
+
+                        break;
+                }
             }
 
-            // Validar nueva contraseña
-            if (string.IsNullOrEmpty(cambioContrasena.NuevaContrasena) ||
-                cambioContrasena.NuevaContrasena.Length < 6)
-            {
-                return BadRequest("La nueva contraseña debe tener al menos 6 caracteres");
-            }
-
-            // Actualizar contraseña
-            empleado.Contrasena = cambioContrasena.NuevaContrasena;
             await _context.SaveChangesAsync();
 
             return Ok(new
             {
-                Mensaje = "Contraseña actualizada exitosamente",
-                EmpleadoId = empleado.IdEmpleado
+                Mensaje = "Empleado actualizado",
+                empleado.IdEmpleado,
+                empleado.Nombre,
+                empleado.Usuario
             });
         }
+
 
         private bool EmpleadoExists(int id)
         {
@@ -316,9 +322,4 @@ namespace InnovaStock.API.Controllers
         }
     }
 
-    public class CambioContrasenaDto
-    {
-        public string ContrasenaActual { get; set; }
-        public string NuevaContrasena { get; set; }
-    }
 }

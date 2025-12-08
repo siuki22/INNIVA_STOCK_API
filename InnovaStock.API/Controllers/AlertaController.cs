@@ -24,7 +24,7 @@ namespace InnovaStock.API.Controllers
             return await _context.Alertas
                 .Include(a => a.Articulo)
                 .OrderByDescending(a => a.Fecha)
-                .Take(50) // Limitar a las últimas 50 alertas
+                .Take(50) 
                 .ToListAsync();
         }
 
@@ -43,22 +43,6 @@ namespace InnovaStock.API.Controllers
             }
 
             return alerta;
-        }
-
-        // DELETE: api/Alerta/5
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteAlerta(int id)
-        {
-            var alerta = await _context.Alertas.FindAsync(id);
-            if (alerta == null)
-            {
-                return NotFound();
-            }
-
-            _context.Alertas.Remove(alerta);
-            await _context.SaveChangesAsync();
-
-            return NoContent();
         }
     }
 }
