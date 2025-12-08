@@ -41,6 +41,8 @@ namespace InnovaStock.API.Controllers
         [HttpPost]
         public async Task<ActionResult<Proveedor>> PostProveedor(Proveedor proveedor)
         {
+            proveedor.IdProveedor = null;
+
             if (string.IsNullOrEmpty(proveedor.Estado))
             {
                 proveedor.Estado = "Activo";
@@ -50,9 +52,9 @@ namespace InnovaStock.API.Controllers
             {
                 var estadoNormalizado = proveedor.Estado.Trim();
                 if (!estadoNormalizado.Equals("Activo", StringComparison.OrdinalIgnoreCase) &&
-                    !estadoNormalizado.Equals("Inactivo", StringComparison.OrdinalIgnoreCase))
+                    !estadoNormalizado.Equals("Suspendido", StringComparison.OrdinalIgnoreCase))
                 {
-                    return BadRequest("El estado debe ser 'Activo' o 'Inactivo'");
+                    return BadRequest("El estado debe ser 'Activo' o 'Suspendido'");
                 }
                 proveedor.Estado = char.ToUpper(estadoNormalizado[0]) +
                                   estadoNormalizado.Substring(1).ToLower();
@@ -67,7 +69,6 @@ namespace InnovaStock.API.Controllers
                 return BadRequest("Ya existe un proveedor activo con ese nombre");
             }
 
-            proveedor.IdProveedor = 0;
 
             _context.Proveedores.Add(proveedor);
             await _context.SaveChangesAsync();
