@@ -9,7 +9,7 @@ namespace InnovaStock.API.Models
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("id_proveedor")]
-        public int? IdProveedor { get; set; }
+        public int IdProveedor { get; set; }
 
         [Required]
         [MaxLength(150)]

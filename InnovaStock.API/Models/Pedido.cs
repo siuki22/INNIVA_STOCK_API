@@ -10,10 +10,10 @@ namespace InnovaStock.API.Models
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("id_pedido")]
-        public int? IdPedido { get; set; }
+        public int IdPedido { get; set; }
 
         [Column("fecha_pedido")]
-        public DateTime FechaPedido { get; set; } = DateTime.Now;
+        public DateTime? FechaPedido { get; set; } = DateTime.Now;
 
         [Required()]
         [Column("cantidad")]
@@ -37,5 +37,5 @@ namespace InnovaStock.API.Models
         [ForeignKey("IdEmpleado")]
         [JsonIgnore]  
         public virtual Empleado? Empleado { get; set; }
-    }
+    }//a
 }

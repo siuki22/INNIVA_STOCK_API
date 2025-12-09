@@ -11,7 +11,7 @@ namespace InnovaStock.API.Models
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("id_articulo")]
-        public int? IdArticulo { get; set; }
+        public int IdArticulo { get; set; }
 
         [Required]
         [StringLength(150)]
@@ -38,6 +38,6 @@ namespace InnovaStock.API.Models
 
         [StringLength(20)]
         [Column("estado")]
-        public string Estado { get; set; } = "Activo";
+        public string? Estado { get; set; } = "Activo";
     }
 }

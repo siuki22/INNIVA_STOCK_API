@@ -253,60 +253,33 @@ namespace InnovaStock.API.Controllers
 
             return Ok(respuesta);
         }
-        
-        [HttpPatch("{id}")]
-        public async Task<IActionResult> PatchEmpleado(int id, [FromBody] Dictionary<string, object> cambios)
+
+        [HttpPatch("{id}/actualizar-estado")]
+        public async Task<IActionResult> ActualizarEstado(int id, [FromQuery] string estado)
         {
             var empleado = await _context.Empleados
-                .FirstOrDefaultAsync(e => e.IdEmpleado == id && e.Estado == "Activo");
+                .FirstOrDefaultAsync(e => e.IdEmpleado == id);
 
             if (empleado == null)
-                return NotFound("Empleado no encontrado o está inactivo");
-
-            foreach (var item in cambios)
             {
-                switch (item.Key.ToLower())
-                {
-                    case "nombre":
-                        empleado.Nombre = item.Value.ToString();
-                        break;
-
-                    case "usuario":
-                        empleado.Usuario = item.Value.ToString();
-                        break;
-
-                    case "cargo":
-                        empleado.Cargo = item.Value.ToString();
-                        break;
-
-                    case "estado":
-                        empleado.Estado = item.Value.ToString();
-                        break;
-
-                    case "contrasena":
-                        var nueva = item.Value.ToString();
-
-                        if (nueva.Length < 6)
-                            return BadRequest("La contraseña debe tener al menos 6 caracteres");
-
-
-                        empleado.Contrasena = nueva; 
-
-                        break;
-                }
+                return NotFound("Empleado no encontrado");
             }
 
+            if (string.IsNullOrWhiteSpace(estado))
+            {
+                return BadRequest("Debe enviar un estado válido");
+            }
+
+            empleado.Estado = estado;
             await _context.SaveChangesAsync();
 
             return Ok(new
             {
-                Mensaje = "Empleado actualizado",
-                empleado.IdEmpleado,
-                empleado.Nombre,
-                empleado.Usuario
+                mensaje = "Estado actualizado",
+                idEmpleado = empleado.IdEmpleado,
+                estado = empleado.Estado
             });
         }
-
 
         private bool EmpleadoExists(int id)
         {

@@ -41,7 +41,7 @@ namespace InnovaStock.API.Controllers
         [HttpPost]
         public async Task<ActionResult<Proveedor>> PostProveedor(Proveedor proveedor)
         {
-            proveedor.IdProveedor = null;
+            proveedor.IdProveedor = 0;
 
             if (string.IsNullOrEmpty(proveedor.Estado))
             {
